@@ -149,3 +149,18 @@ button.sub.small {
 .adv summary { cursor: pointer; color: var(--muted); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---- あとから答えが決まる問題 ---- */
+.lcard { border: 2px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; background: #fffdf8; }
+.lhead { display: flex; justify-content: space-between; align-items: center; }
+.lq { font-weight: 700; margin: 6px 0 10px; }
+.lbtn {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin-bottom: 8px;
+  padding: 11px 12px; font-size: .95rem; font-weight: 600; color: var(--ink);
+  background: #fff; border: 2px solid var(--line); border-radius: 12px; box-shadow: 0 2px 0 var(--line);
+}
+.lbtn b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--muted); color: #fff; font-size: .8rem; }
+.lbtn.on { background: #ebfbee; border-color: var(--ok); box-shadow: 0 2px 0 var(--ok); }
+.lbtn.on b { background: var(--ok); }
+.later-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: .85rem; color: var(--muted); font-weight: 600; }
+.later-row input { width: 18px; height: 18px; accent-color: var(--accent); }

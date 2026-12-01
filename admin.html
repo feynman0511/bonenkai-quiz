@@ -48,6 +48,13 @@
       <div id="unanswered" class="tags"></div>
     </div>
 
+    <div class="card hidden" id="laterCard">
+      <h2>あとから答えが決まる問題</h2>
+      <p class="muted">正解がわかったら、その選択肢を押してください。押した瞬間に順位表へ反映されます。押し間違えたら、別の選択肢を押せば直せます。</p>
+      <div id="laterList"></div>
+      <p id="laterMsg" class="msg"></p>
+    </div>
+
     <div class="card">
       <h2>順位表</h2>
       <p id="rankInfo" class="muted"></p>
@@ -78,7 +85,7 @@
 
       <details class="adv">
         <summary>JSONでまとめて入力する（上級者向け）</summary>
-        <p class="muted">JSONを貼り付けて「フォームに読み込む」を押すと、上のフォームに反映されます（保存はまだされません）。<code>answer</code> は正解の番号（0始まり）。</p>
+        <p class="muted">JSONを貼り付けて「フォームに読み込む」を押すと、上のフォームに反映されます（保存はまだされません）。<code>answer</code> は正解の番号（0始まり）。あとで答えを決める問題は <code>"answer": null</code>。</p>
         <textarea id="json" spellcheck="false" placeholder='[
   {"question":"問題文","choices":["A","B","C","D"],"answer":0}
 ]'></textarea>
@@ -108,7 +115,7 @@ const app = initializeApp(firebaseConfig, "admin");
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-let answers = null, participants = [], responses = [], revealed = false;
+let answers = null, later = [], savedQs = [], participants = [], responses = [], revealed = false;
 let unsubs = [];
 
 $("loginBtn").onclick = async () => {
@@ -140,6 +147,7 @@ onAuthStateChanged(auth, async (user) => {
   try {
     const a = await getDoc(doc(db, "secret", "answers"));
     answers = a.exists() ? a.data().answers : null;
+    later = a.exists() ? a.data().later || [] : [];
   } catch (e) {
     console.error(e);
     $("loginMsg").textContent = e.code === "permission-denied"
@@ -166,7 +174,13 @@ function start() {
     responses = s.docs.map((d) => ({ uid: d.id, ...d.data() })); render();
   }));
   unsubs.push(onSnapshot(doc(db, "secret", "answers"), (s) => {
-    answers = s.exists() ? s.data().answers : null; render();
+    answers = s.exists() ? s.data().answers : null;
+    later = s.exists() ? s.data().later || [] : [];
+    render(); renderLater(); syncLaterRadios();
+  }));
+  unsubs.push(onSnapshot(collection(db, "questions"), (s) => {
+    savedQs = s.docs.map((d) => d.data()).sort((a, b) => a.order - b.order);
+    renderLater();
   }));
   loadSavedQuestions();
 }
@@ -213,7 +227,9 @@ function render() {
 
   $("rankBox").classList.toggle("hidden", !revealed);
   if (!answers) { $("rankInfo").textContent = "正解が未登録のため順位を計算できません。"; return; }
-  $("rankInfo").textContent = "正解数の多い順。同点は同順位です。";
+  const pending = answers.map((a, i) => (a === null || a === undefined ? `第${i + 1}問` : null)).filter(Boolean);
+  $("rankInfo").textContent = "正解数の多い順。同点は同順位です。" +
+    (pending.length ? `【暫定】${pending.join("・")}の正解が未確定です（確定すると即座に反映されます）。` : "");
   if (!revealed) return;
 
   const useSpeed = $("speedChk").checked;
@@ -242,6 +258,71 @@ function render() {
   });
 }
 
+// ---- あとから答えが決まる問題 ----
+function renderLater() {
+  const idx = savedQs.map((_, i) => i).filter((i) => later[i]);
+  $("laterCard").classList.toggle("hidden", !idx.length);
+  const box = $("laterList");
+  box.replaceChildren();
+  for (const i of idx) {
+    const q = savedQs[i];
+    const cur = answers ? answers[i] : null;
+    const decided = cur !== null && cur !== undefined;
+    const wrap = document.createElement("div");
+    wrap.className = "lcard";
+    const head = document.createElement("div");
+    head.className = "lhead";
+    const t = document.createElement("strong");
+    t.textContent = `第${i + 1}問`;
+    const st = document.createElement("span");
+    st.className = "badge " + (decided ? "on" : "off");
+    st.textContent = decided ? `正解: ${LABELS[cur]}` : "未確定";
+    head.append(t, st);
+    const qt = document.createElement("p");
+    qt.className = "lq";
+    qt.textContent = q.question;
+    wrap.append(head, qt);
+    q.choices.forEach((c, k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "lbtn" + (cur === k ? " on" : "");
+      const tag = document.createElement("b");
+      tag.textContent = LABELS[k];
+      b.append(tag, document.createTextNode(c));
+      b.onclick = () => setLaterAnswer(i, k);
+      wrap.append(b);
+    });
+    if (decided) {
+      const r = document.createElement("button");
+      r.type = "button"; r.className = "sub small"; r.textContent = "未確定に戻す";
+      r.onclick = () => setLaterAnswer(i, null);
+      wrap.append(r);
+    }
+    box.append(wrap);
+  }
+}
+
+async function setLaterAnswer(i, k) {
+  $("laterMsg").textContent = "";
+  const arr = savedQs.map((_, j) => (answers && answers[j] !== undefined ? answers[j] : null));
+  arr[i] = k;
+  try {
+    await setDoc(doc(db, "secret", "answers"), { answers: arr }, { merge: true });
+  } catch (e) {
+    console.error(e);
+    $("laterMsg").textContent = "反映に失敗しました。電波を確認してもう一度押してください。";
+  }
+}
+
+// 上の欄で正解を選んだら、下の問題フォームの「正解」表示もそろえる（古い内容で上書き保存しないように）
+function syncLaterRadios() {
+  if (!answers) return;
+  [...qList.children].forEach((c, i) => {
+    if (!c.querySelector(".laterChk").checked || i >= answers.length) return;
+    c.querySelectorAll("input[type=radio]").forEach((r) => { r.checked = Number(r.value) === answers[i]; });
+  });
+}
+
 // ---- 問題エディタ ----
 const MAX_Q = 10;
 const LABELS = ["A", "B", "C", "D"];
@@ -250,7 +331,7 @@ let radioSeq = 0;
 
 function addQ(q) {
   if (qList.children.length >= MAX_Q) { $("qMsg").textContent = `問題は最大${MAX_Q}問までです。`; return; }
-  q = q || { question: "", choices: ["", "", "", ""], answer: null };
+  q = q || { question: "", choices: ["", "", "", ""], answer: null, later: false };
   const card = document.createElement("div");
   card.className = "qcard";
   const head = document.createElement("div");
@@ -284,6 +365,12 @@ function addQ(q) {
     row.append(radio, tag, inp, mark);
     card.append(row);
   });
+  const lrow = document.createElement("label");
+  lrow.className = "later-row";
+  const cb = document.createElement("input");
+  cb.type = "checkbox"; cb.className = "laterChk"; cb.checked = !!q.later;
+  lrow.append(cb, document.createTextNode("答えはあとで決める（当日、管理画面で正解を選ぶ）"));
+  card.append(lrow);
   qList.append(card);
   renumber();
 }
@@ -305,6 +392,7 @@ function readForm() {
       question: c.querySelector(".qin").value.trim(),
       choices: [...c.querySelectorAll(".cin")].map((x) => x.value.trim()),
       answer: checked ? Number(checked.value) : null,
+      later: c.querySelector(".laterChk").checked,
     };
   });
 }
@@ -314,7 +402,7 @@ async function loadSavedQuestions() {
     const snap = await getDocs(collection(db, "questions"));
     const qs = snap.docs.map((d) => d.data()).sort((a, b) => a.order - b.order);
     if (qs.length) {
-      fillForm(qs.map((q, i) => ({ question: q.question, choices: q.choices, answer: answers ? answers[i] : null })));
+      fillForm(qs.map((q, i) => ({ question: q.question, choices: q.choices, answer: answers ? answers[i] : null, later: !!later[i] })));
       $("qStatus").textContent = `現在 ${qs.length} 問が登録済みです。修正して保存すると上書きされます。`;
     } else {
       for (let i = 0; i < 5; i++) addQ();
@@ -331,9 +419,10 @@ $("loadJson").onclick = () => {
   try { data = JSON.parse($("json").value); } catch { msg.textContent = "JSONの形式が正しくありません。"; return; }
   if (!Array.isArray(data) || data.length === 0 || data.length > MAX_Q) { msg.textContent = `配列で1〜${MAX_Q}問を指定してください。`; return; }
   const ok = data.every((q) => q && typeof q.question === "string" && Array.isArray(q.choices) && q.choices.length === 4 &&
-    q.choices.every((c) => typeof c === "string") && Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3);
-  if (!ok) { msg.textContent = "形式が正しくありません（選択肢は4つ、answerは0〜3）。"; return; }
-  fillForm(data);
+    q.choices.every((c) => typeof c === "string") &&
+    (q.answer === null || (Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3)));
+  if (!ok) { msg.textContent = "形式が正しくありません（選択肢は4つ、answerは0〜3。あとで決める問題は null）。"; return; }
+  fillForm(data.map((q) => ({ ...q, later: q.answer === null || q.later === true })));
   msg.style.color = "var(--ok)"; msg.textContent = "フォームに読み込みました。内容を確認して「この内容で保存する」を押してください。";
 };
 
@@ -345,7 +434,7 @@ $("saveQ").onclick = async () => {
     if (!q.question) { msg.textContent = `第${i + 1}問: 問題文を入力してください。`; return; }
     const empty = q.choices.findIndex((c) => !c);
     if (empty >= 0) { msg.textContent = `第${i + 1}問: 選択肢${LABELS[empty]}が空です。`; return; }
-    if (q.answer === null) { msg.textContent = `第${i + 1}問: 正解を選んでください。`; return; }
+    if (q.answer === null && !q.later) { msg.textContent = `第${i + 1}問: 正解を選ぶか、「答えはあとで決める」にチェックしてください。`; return; }
   }
   if (data.length !== 5 && !confirm(`${data.length}問です（想定は5問）。このまま保存しますか？`)) return;
   if ($("stateBadge").textContent === "受付中" &&
@@ -358,7 +447,7 @@ $("saveQ").onclick = async () => {
     old.forEach((d) => b.delete(d.ref));
     data.forEach((q, i) => b.set(doc(db, "questions", `q${String(i).padStart(2, "0")}`),
       { order: i, question: q.question, choices: q.choices }));
-    b.set(doc(db, "secret", "answers"), { answers: data.map((q) => q.answer) });
+    b.set(doc(db, "secret", "answers"), { answers: data.map((q) => q.answer), later: data.map((q) => !!q.later) });
     await b.commit();
     $("qStatus").textContent = `現在 ${data.length} 問が登録済みです。修正して保存すると上書きされます。`;
     msg.style.color = "var(--ok)"; msg.textContent = `✅ ${data.length}問を保存しました。`;
