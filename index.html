@@ -117,7 +117,9 @@ async function main() {
     uid = (await signInAnonymously(auth)).user.uid;
   } catch (e) {
     console.error(e);
-    fail("ログインに失敗しました。電波の良い場所で再読み込みしてください。");
+    fail(e && e.code === "auth/too-many-requests"
+      ? "接続が混み合っています。Wi-Fiをオフにしてモバイル通信で再読み込みしてください。"
+      : "ログインに失敗しました。電波の良い場所で再読み込みしてください。");
     return;
   }
 
