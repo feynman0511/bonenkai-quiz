@@ -1,0 +1,95 @@
+/* =========================================================
+   参加者画面: 複合機（操作パネル）風テーマ
+   元に戻すには index.html の theme-mfp.css の <link> 1行を消すだけ。
+   管理画面(admin.html)には影響しません。
+   ========================================================= */
+:root {
+  --bg: #e9edf1;
+  --bg2: #dce3ea;
+  --card: #f8fafc;
+  --ink: #1d2733;
+  --muted: #687584;
+  --line: #c9d3dd;
+  --accent: #0b5cad;
+  --accent-dark: #073f7a;
+  --accent2: #1c8ad8;
+  --ok: #1f9d55;
+  --ng: #d63939;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(15, 35, 60, .08), 0 6px 18px rgba(15, 35, 60, .08);
+}
+
+body {
+  background: linear-gradient(180deg, #eef1f4 0%, #dce3ea 100%) fixed;
+}
+main { padding-top: 0; }
+
+/* 上部: 本体の表示パネル風ヘッダー（READYランプ付き） */
+h1 {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 -16px 22px; padding: 14px 18px;
+  font-size: 1.1rem; letter-spacing: .06em; text-align: left;
+  color: #fff; -webkit-text-fill-color: #fff;
+  background: linear-gradient(180deg, #123a63, #0a2847);
+  -webkit-background-clip: border-box; background-clip: border-box;
+  border-bottom: 4px solid var(--accent2);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 4px 12px rgba(10, 40, 71, .25);
+}
+h1::after {
+  content: "● READY"; flex: none;
+  font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+  color: #6ee7a0; -webkit-text-fill-color: #6ee7a0;
+  text-shadow: 0 0 6px rgba(110, 231, 160, .7);
+}
+
+/* カード = タッチパネル画面 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 #fff, var(--shadow);
+}
+h2 { color: #0a2847; }
+
+/* 入力欄 */
+input[type=text] {
+  background: #fff; border: 1px solid #b6c2cf; border-radius: 8px;
+}
+input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(11, 92, 173, .18); }
+
+/* ボタン = 操作パネルのキー */
+button {
+  border-radius: 8px; letter-spacing: .04em;
+  background: linear-gradient(180deg, #1c74c9, var(--accent));
+  box-shadow: 0 3px 0 var(--accent-dark), 0 6px 12px rgba(7, 63, 122, .2);
+}
+button:active { box-shadow: 0 0 0 var(--accent-dark); }
+button.sub {
+  background: linear-gradient(180deg, #fff, #eef2f6); color: var(--accent-dark);
+  border: 1px solid #9fb1c4; box-shadow: 0 2px 0 #9fb1c4;
+}
+
+/* 進捗 = 液晶風の残量バー */
+.progress { height: 8px; background: #cfd8e1; border-radius: 3px; }
+.progress > div { border-radius: 3px; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+.qnum {
+  background: #0a2847; color: #fff; border-radius: 4px; padding: 3px 10px;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .08em;
+}
+
+/* 選択肢 = タッチパネルの大きなキー */
+.choice {
+  background: linear-gradient(180deg, #fff, #eef2f6);
+  border: 1px solid #b6c2cf; border-radius: 10px;
+  box-shadow: 0 3px 0 #b6c2cf;
+}
+.choice:active { background: #dbe9f8; border-color: var(--accent); }
+.choice b {
+  border-radius: 6px; background: linear-gradient(180deg, #164f8a, #0a2847);
+}
+
+/* 完了・待機 */
+.big { color: var(--accent); }
+.check { background: linear-gradient(135deg, #34c274, var(--ok)); }
