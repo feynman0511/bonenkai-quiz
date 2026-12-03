@@ -37,8 +37,8 @@ h1 {
 }
 h1::before {
   content: ""; grid-column: 1 / -1; grid-row: 2;
-  height: 130px; margin-top: 6px;
-  background: url("mfp.svg?v=3") center / contain no-repeat;
+  height: 80px; margin-top: 4px;
+  background: url("mfp.svg?v=4") center / contain no-repeat;
 }
 h1::after {
   content: "● READY"; grid-column: 2; grid-row: 1;
@@ -47,7 +47,7 @@ h1::after {
   text-shadow: 0 0 6px rgba(110, 231, 160, .7);
 }
 /* 問題に答えている間はイラストを小さくして、問題を見やすく */
-main:has(#quiz:not(.hidden)) h1::before { height: 60px; }
+main:has(#quiz:not(.hidden)) h1::before { height: 48px; }
 
 /* カード = タッチパネル画面 */
 .card {
