@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150">
+  <style>
+    .sheet { animation: feed 3.2s ease-in-out infinite; }
+    .led { animation: blink 1.6s steps(2, start) infinite; }
+    @keyframes feed { 0%, 25% { transform: translateX(14px); opacity: 0; } 45% { opacity: 1; } 70%, 100% { transform: translateX(0); opacity: 1; } }
+    @keyframes blink { to { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .sheet, .led { animation: none; } }
+  </style>
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e6ea"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5058"/><stop offset="1" stop-color="#2a2e33"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5fe3a1"/><stop offset="1" stop-color="#14a85e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 影 -->
+  <ellipse cx="105" cy="140" rx="78" ry="5" fill="#000" opacity=".25"/>
+
+  <!-- 原稿送り装置（上部・グラファイト） -->
+  <rect x="42" y="14" width="118" height="18" rx="5" fill="url(#graphite)"/>
+  <rect x="52" y="8" width="70" height="8" rx="2" fill="#f7f8f9" stroke="#c6cbd1"/>
+  <rect x="58" y="5" width="56" height="5" rx="1" fill="#fff" stroke="#d5d9de"/>
+
+  <!-- スキャナー部 -->
+  <rect x="38" y="31" width="126" height="18" rx="4" fill="url(#body)" stroke="#c6cbd1"/>
+
+  <!-- 操作パネル（タッチパネル） -->
+  <rect x="150" y="38" width="10" height="16" fill="#9aa1a9"/>
+  <g transform="rotate(-14 178 40)">
+    <rect x="152" y="28" width="52" height="30" rx="4" fill="url(#graphite)"/>
+    <rect x="156" y="32" width="44" height="22" rx="2" fill="url(#screen)"/>
+    <rect x="160" y="36" width="16" height="6" rx="1" fill="#fff" opacity=".85"/>
+    <rect x="180" y="36" width="16" height="6" rx="1" fill="#fff" opacity=".55"/>
+    <rect x="160" y="45" width="36" height="5" rx="1" fill="#fff" opacity=".4"/>
+  </g>
+
+  <!-- 排紙トレイ（胴内） -->
+  <rect x="42" y="49" width="118" height="14" fill="#2a2e33"/>
+  <g class="sheet">
+    <rect x="58" y="52" width="74" height="9" fill="#fff"/>
+    <rect x="64" y="55" width="40" height="1.5" fill="#c3c8ce"/>
+    <rect x="64" y="58" width="56" height="1.5" fill="#c3c8ce"/>
+  </g>
+
+  <!-- 本体 -->
+  <rect x="38" y="63" width="126" height="70" rx="4" fill="url(#body)" stroke="#c6cbd1"/>
+  <!-- アクセントライン -->
+  <rect x="38" y="63" width="126" height="3" fill="#0c8a4c"/>
+  <!-- 給紙トレイ -->
+  <g fill="none" stroke="#c6cbd1">
+    <rect x="46" y="74" width="110" height="16" rx="2"/>
+    <rect x="46" y="94" width="110" height="16" rx="2"/>
+    <rect x="46" y="114" width="110" height="14" rx="2"/>
+  </g>
+  <g fill="#8d949c">
+    <rect x="88" y="80" width="26" height="3" rx="1.5"/>
+    <rect x="88" y="100" width="26" height="3" rx="1.5"/>
+    <rect x="88" y="119" width="26" height="3" rx="1.5"/>
+  </g>
+  <!-- 電源ランプ -->
+  <circle class="led" cx="152" cy="70" r="2.2" fill="#2bd67b"/>
+  <!-- キャスター -->
+  <rect x="46" y="133" width="10" height="5" rx="2" fill="#3a3f45"/>
+  <rect x="146" y="133" width="10" height="5" rx="2" fill="#3a3f45"/>
+</svg>

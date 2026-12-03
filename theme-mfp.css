@@ -1,47 +1,53 @@
 /* =========================================================
-   参加者画面: 複合機（操作パネル）風テーマ
+   参加者画面: 複合機（操作パネル）風テーマ（白い本体＋グラファイト＋グリーン）
    元に戻すには index.html の theme-mfp.css の <link> 1行を消すだけ。
    管理画面(admin.html)には影響しません。
    ========================================================= */
 :root {
-  --bg: #e9edf1;
-  --bg2: #dce3ea;
-  --card: #f8fafc;
-  --ink: #1d2733;
-  --muted: #687584;
-  --line: #c9d3dd;
-  --accent: #0b5cad;
-  --accent-dark: #073f7a;
-  --accent2: #1c8ad8;
-  --ok: #1f9d55;
-  --ng: #d63939;
+  --bg: #eceef0;
+  --bg2: #dfe2e6;
+  --card: #fafbfb;
+  --ink: #23272c;
+  --muted: #6b737c;
+  --line: #cdd2d8;
+  --accent: #0c8a4c;
+  --accent-dark: #066635;
+  --accent2: #2bb673;
+  --graphite: #2d3237;
+  --ok: #0c8a4c;
+  --ng: #d7263d;
   --radius: 12px;
-  --shadow: 0 1px 2px rgba(15, 35, 60, .08), 0 6px 18px rgba(15, 35, 60, .08);
+  --shadow: 0 1px 2px rgba(20, 25, 30, .08), 0 6px 18px rgba(20, 25, 30, .08);
 }
 
-body {
-  background: linear-gradient(180deg, #eef1f4 0%, #dce3ea 100%) fixed;
-}
+body { background: linear-gradient(180deg, #f1f2f4 0%, #dfe2e6 100%) fixed; }
 main { padding-top: 0; }
 
-/* 上部: 本体の表示パネル風ヘッダー（READYランプ付き） */
+/* 上部: グラファイトの帯 ＋ 複合機イラスト ＋ READYランプ */
 h1 {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin: 0 -16px 22px; padding: 14px 18px;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px;
+  margin: 0 -16px 22px; padding: 10px 18px 14px;
   font-size: 1.1rem; letter-spacing: .06em; text-align: left;
   color: #fff; -webkit-text-fill-color: #fff;
-  background: linear-gradient(180deg, #123a63, #0a2847);
+  background: linear-gradient(180deg, #3a4047, #1f2327);
   -webkit-background-clip: border-box; background-clip: border-box;
-  border-bottom: 4px solid var(--accent2);
-  border-radius: 0 0 12px 12px;
-  box-shadow: 0 4px 12px rgba(10, 40, 71, .25);
+  border-bottom: 4px solid var(--accent);
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 4px 12px rgba(20, 25, 30, .25);
+}
+h1::before {
+  content: ""; grid-column: 1 / -1; grid-row: 2;
+  height: 130px; margin-top: 6px;
+  background: url("mfp.svg") center / contain no-repeat;
 }
 h1::after {
-  content: "● READY"; flex: none;
+  content: "● READY"; grid-column: 2; grid-row: 1;
   font-size: .68rem; font-weight: 700; letter-spacing: .12em;
   color: #6ee7a0; -webkit-text-fill-color: #6ee7a0;
   text-shadow: 0 0 6px rgba(110, 231, 160, .7);
 }
+/* 問題に答えている間はイラストを小さくして、問題を見やすく */
+main:has(#quiz:not(.hidden)) h1::before { height: 60px; }
 
 /* カード = タッチパネル画面 */
 .card {
@@ -51,45 +57,39 @@ h1::after {
   border-radius: var(--radius);
   box-shadow: inset 0 1px 0 #fff, var(--shadow);
 }
-h2 { color: #0a2847; }
+h2 { color: var(--graphite); }
 
-/* 入力欄 */
-input[type=text] {
-  background: #fff; border: 1px solid #b6c2cf; border-radius: 8px;
-}
-input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(11, 92, 173, .18); }
+input[type=text] { background: #fff; border: 1px solid #b9c0c8; border-radius: 8px; }
+input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(12, 138, 76, .18); }
 
-/* ボタン = 操作パネルのキー */
+/* ボタン = スタートキー */
 button {
   border-radius: 8px; letter-spacing: .04em;
-  background: linear-gradient(180deg, #1c74c9, var(--accent));
-  box-shadow: 0 3px 0 var(--accent-dark), 0 6px 12px rgba(7, 63, 122, .2);
+  background: linear-gradient(180deg, #19a660, var(--accent));
+  box-shadow: 0 3px 0 var(--accent-dark), 0 6px 12px rgba(6, 102, 53, .2);
 }
 button:active { box-shadow: 0 0 0 var(--accent-dark); }
 button.sub {
-  background: linear-gradient(180deg, #fff, #eef2f6); color: var(--accent-dark);
-  border: 1px solid #9fb1c4; box-shadow: 0 2px 0 #9fb1c4;
+  background: linear-gradient(180deg, #fff, #eef0f2); color: var(--graphite);
+  border: 1px solid #a9b1ba; box-shadow: 0 2px 0 #a9b1ba;
 }
 
-/* 進捗 = 液晶風の残量バー */
-.progress { height: 8px; background: #cfd8e1; border-radius: 3px; }
+/* 進捗 */
+.progress { height: 8px; background: #d3d8dd; border-radius: 3px; }
 .progress > div { border-radius: 3px; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
 .qnum {
-  background: #0a2847; color: #fff; border-radius: 4px; padding: 3px 10px;
+  background: var(--graphite); color: #fff; border-radius: 4px; padding: 3px 10px;
   font-family: ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .08em;
 }
 
-/* 選択肢 = タッチパネルの大きなキー */
+/* 選択肢 = タッチパネルのキー */
 .choice {
-  background: linear-gradient(180deg, #fff, #eef2f6);
-  border: 1px solid #b6c2cf; border-radius: 10px;
-  box-shadow: 0 3px 0 #b6c2cf;
+  background: linear-gradient(180deg, #fff, #eff1f3);
+  border: 1px solid #b9c0c8; border-radius: 10px;
+  box-shadow: 0 3px 0 #b9c0c8;
 }
-.choice:active { background: #dbe9f8; border-color: var(--accent); }
-.choice b {
-  border-radius: 6px; background: linear-gradient(180deg, #164f8a, #0a2847);
-}
+.choice:active { background: #e3f5ea; border-color: var(--accent); }
+.choice b { border-radius: 6px; background: linear-gradient(180deg, #4a5058, var(--graphite)); }
 
-/* 完了・待機 */
 .big { color: var(--accent); }
-.check { background: linear-gradient(135deg, #34c274, var(--ok)); }
+.check { background: linear-gradient(135deg, #2bb673, var(--ok)); }
